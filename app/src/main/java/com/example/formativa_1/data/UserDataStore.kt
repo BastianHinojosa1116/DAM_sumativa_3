@@ -1,30 +1,83 @@
 package com.example.formativa_1.data
 
-import android.content.Context
-import androidx.datastore.preferences.core.*
-import androidx.datastore.preferences.preferencesDataStore
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
-val Context.userDataStore by preferencesDataStore(name = "user_prefs")
+// Clase de usuario
+data class User(
+    val username: String,
+    var password: String,
+    val email: String
+)
 
-class UserDataStore(private val context: Context) {
+class UserDataStore {
 
-    companion object {
-        val USERNAME_KEY = stringPreferencesKey("username")
-        val PASSWORD_KEY = stringPreferencesKey("password")
-        val EMAIL_KEY = stringPreferencesKey("email")
-    }
+    // Lista de usuarios
+    private val _users = MutableStateFlow<MutableList<User>>(mutableListOf())
+    val users: StateFlow<List<User>> = _users
 
-    suspend fun saveCredentials(username: String, password: String) {
-        context.userDataStore.edit { prefs ->
-            prefs[USERNAME_KEY] = username
-            prefs[PASSWORD_KEY] = password
+    // usuario logueado actualmente
+    private var currentUserIndex: Int? = null
 
+    // Login
+    fun loginUser(username: String, password: String): Boolean {
+        val index = _users.value.indexOfFirst { it.username == username && it.password == password }
+        return if (index != -1) {
+            currentUserIndex = index
+            true
+        } else {
+            false
         }
     }
 
-    val getUsername: Flow<String> = context.userDataStore.data.map { it[USERNAME_KEY] ?: "" }
-    val getPassword: Flow<String> = context.userDataStore.data.map { it[PASSWORD_KEY] ?: "" }
-    val getEmail: Flow<String> = context.userDataStore.data.map { it[EMAIL_KEY] ?: "" }
+    // Obtener usuario logueado
+    fun getCurrentUsername(): String {
+        return currentUserIndex?.let { _users.value[it].username } ?: "Usuario"
+    }
+
+    // Registrar usuario (máximo 5)
+    fun registerUser(username: String, password: String, email: String): Boolean {
+        val currentUsers = _users.value.toMutableList()
+
+        //VALIDO QUE EL CAMPO NO ESTE EN BLANCO
+        if (username.isBlank()) return false
+
+        //VALIDO QUE LA CONTRASEÑA TENGA 4 O MAS CARACTER
+        if (password.length < 4) return false
+
+        //VALIDO QUE TENGA UNA ESTRUCTURA DE CORREO, COMO POR EJ @
+        if (!email.contains("@") || !email.contains(".")) return false
+
+        //VALIDO USUARIO UNICO
+        if (currentUsers.any { it.username == username }) return false
+
+        //LIMITE DE USUARIO ES 5
+        return if (currentUsers.size < 5) {
+            currentUsers.add(User(username, password, email))
+            _users.value = currentUsers
+            true
+        } else {
+            false // límite de usuarios alcanzado
+        }
+    }
+
+
+    // Recuperar contraseña
+    fun recoverPassword(username: String, newPassword: String): Boolean {
+        val currentUsers = _users.value.toMutableList()
+        val user = currentUsers.find { it.username == username }
+        return if (user != null) {
+            user.password = newPassword
+            _users.value = currentUsers
+            true
+        } else {
+            false
+        }
+    }
+
+    // Eliminar todos los usuarios
+    fun deleteAllUsers() {
+        _users.value = mutableListOf()
+        currentUserIndex = null
+    }
 }

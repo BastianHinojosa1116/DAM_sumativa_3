@@ -44,7 +44,7 @@ dependencies {
     implementation("com.airbnb.android:lottie-compose:6.6.7")
     implementation("androidx.navigation:navigation-compose:2.7.7")
     implementation("androidx.datastore:datastore-preferences:1.1.7")
-
+    implementation("androidx.compose.ui:ui-text:1.5.0")
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

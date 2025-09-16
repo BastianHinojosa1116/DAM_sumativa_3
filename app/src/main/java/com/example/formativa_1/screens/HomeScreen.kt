@@ -1,10 +1,11 @@
 package com.example.formativa_1.screens
 
-import android.app.Activity
 import android.Manifest
+import android.app.Activity
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,7 +20,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.formativa_1.data.UserDataStore
 import com.example.formativa_1.permissions.isMicrophonePermissionGranted
-import kotlinx.coroutines.flow.firstOrNull
+import com.example.formativa_1.ui.theme.GrayText
+import com.example.formativa_1.ui.theme.WhiteText
+import com.example.formativa_1.ui.theme.BlackBackground
+import com.example.formativa_1.ui.theme.DarkGrayBackground
 
 
 data class Receta(
@@ -29,13 +33,16 @@ data class Receta(
 )
 
 @Composable
-fun HomeScreen(userPrefs: UserDataStore, onNavigate: ((String) -> Unit)? = null) {
-
+fun HomeScreen(
+    userPrefs: UserDataStore,
+    onNavigate: ((String) -> Unit)? = null
+) {
     val context = LocalContext.current
     val activity = context as? Activity
     var username by remember { mutableStateOf("Cargando...") }
     var micPermissionGranted by remember { mutableStateOf(false) }
 
+    // permisos
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
         onResult = { isGranted ->
@@ -46,8 +53,9 @@ fun HomeScreen(userPrefs: UserDataStore, onNavigate: ((String) -> Unit)? = null)
         }
     )
 
+    // Obtener usuario logueado y solicitar permiso
     LaunchedEffect(Unit) {
-        username = userPrefs.getUsername.firstOrNull() ?: "Usuario"
+        username = userPrefs.getCurrentUsername()
 
         if (isMicrophonePermissionGranted(context)) {
             micPermissionGranted = true
@@ -55,7 +63,6 @@ fun HomeScreen(userPrefs: UserDataStore, onNavigate: ((String) -> Unit)? = null)
             permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
-
 
     val recetasSemanales = listOf(
         Receta("Ensalada de quinoa", "Quinoa con verduras frescas", "Alta en fibra y proteína vegetal"),
@@ -68,6 +75,7 @@ fun HomeScreen(userPrefs: UserDataStore, onNavigate: ((String) -> Unit)? = null)
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(BlackBackground) // Fondo negro
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -80,26 +88,30 @@ fun HomeScreen(userPrefs: UserDataStore, onNavigate: ((String) -> Unit)? = null)
             Text(
                 text = "Bienvenido: ",
                 fontSize = 24.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = WhiteText
             )
             Text(
                 text = username,
-                fontSize = 24.sp
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Medium,
+                color = WhiteText
             )
         }
 
-        if (micPermissionGranted) {
-            Text("Permiso de micrófono concedido ✅")
-        } else {
-            Text("Esperando permiso de micrófono ❌")
-        }
+        Text(
+            text = if (micPermissionGranted) "Permiso de micrófono concedido ✅"
+            else "Esperando permiso de micrófono ❌",
+            color = WhiteText
+        )
 
-
+        Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Recetas semanales ",
+            text = "Recetas semanales",
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
+            color = WhiteText,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center
         )
@@ -109,21 +121,25 @@ fun HomeScreen(userPrefs: UserDataStore, onNavigate: ((String) -> Unit)? = null)
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                colors = CardDefaults.cardColors(containerColor = DarkGrayBackground)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = receta.nombre,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = WhiteText
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(text = receta.descripcion)
+                    Text(
+                        text = receta.descripcion,
+                        color = GrayText
+                    )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Recomendación: ${receta.recomendacionNutricional}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = GrayText
                     )
                 }
             }

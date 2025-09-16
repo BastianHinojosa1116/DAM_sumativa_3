@@ -14,8 +14,8 @@ import com.example.formativa_1.screens.HomeScreen
 
 @Composable
 fun AppNavGraph(navController: NavHostController) {
-    val context = LocalContext.current
-    val userPrefs = UserDataStore(context)
+
+    val userPrefs = UserDataStore()
 
     NavHost(
         navController = navController,
