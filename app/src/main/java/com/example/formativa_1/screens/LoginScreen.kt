@@ -153,6 +153,10 @@ fun LoginScreen(
             )
         }
 
+        TextButton(onClick = { onNavigate("user_list") }) {
+            Text("Ver usuarios registrados", color = WhiteText)
+        }
+
         Spacer(modifier = Modifier.height(8.dp))
 
         TextButton(onClick = { onNavigate("register") }) {

@@ -23,7 +23,6 @@ import com.example.formativa_1.ui.theme.WhiteButtonText
 import com.example.formativa_1.ui.theme.WhiteText
 import androidx.compose.material3.OutlinedTextFieldDefaults
 
-
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun RegisterScreen(
@@ -50,7 +49,6 @@ fun RegisterScreen(
             color = WhiteText
         )
 
-        // Campo Usuario
         OutlinedTextField(
             value = usuario,
             onValueChange = { usuario = it },
@@ -87,7 +85,6 @@ fun RegisterScreen(
             )
         )
 
-// Campo Contraseña
         OutlinedTextField(
             value = contrasena,
             onValueChange = { contrasena = it },
@@ -107,7 +104,6 @@ fun RegisterScreen(
             )
         )
 
-        // Botón Registrarse
         Button(
             onClick = {
                 when {
@@ -120,7 +116,7 @@ fun RegisterScreen(
                             Toast.makeText(context, "Usuario registrado exitosamente", Toast.LENGTH_SHORT).show()
                             onNavigate("login")
                         } else {
-                            Toast.makeText(context, "Límite de 5 usuarios alcanzado", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Límite de 5 usuarios alcanzado o datos inválidos", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -134,7 +130,6 @@ fun RegisterScreen(
             Text("Registrarse")
         }
 
-        // Volver al login
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
@@ -152,19 +147,20 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.width(8.dp))
             Text("Volver al login", color = WhiteText)
         }
-    }
-    // Botón Eliminar todos los usuarios
-    Button(
-        onClick = {
-            userPrefs.deleteAllUsers()
-            Toast.makeText(context, "Todos los usuarios han sido eliminados", Toast.LENGTH_SHORT).show()
-        },
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.error,
-            contentColor = WhiteButtonText
-        ),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text("Eliminar todos los usuarios")
+
+
+        Button(
+            onClick = {
+                userPrefs.deleteAllUsers()
+                Toast.makeText(context, "Todos los usuarios han sido eliminados", Toast.LENGTH_SHORT).show()
+            },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.error,
+                contentColor = WhiteButtonText
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Eliminar todos los usuarios")
+        }
     }
 }

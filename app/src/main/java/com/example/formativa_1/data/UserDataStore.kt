@@ -1,83 +1,142 @@
 package com.example.formativa_1.data
 
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import android.content.ContentValues
+import android.content.Context
 
-// Clase de usuario
-data class User(
-    val username: String,
-    var password: String,
-    val email: String
-)
+class UserDataStore(context: Context) {
 
-class UserDataStore {
+    private val dbHelper = UserDatabaseHelper(context)
+    private var currentUsername: String? = null
 
-    // Lista de usuarios
-    private val _users = MutableStateFlow<MutableList<User>>(mutableListOf())
-    val users: StateFlow<List<User>> = _users
-
-    // usuario logueado actualmente
-    private var currentUserIndex: Int? = null
-
-    // Login
     fun loginUser(username: String, password: String): Boolean {
-        val index = _users.value.indexOfFirst { it.username == username && it.password == password }
-        return if (index != -1) {
-            currentUserIndex = index
-            true
+        val db = dbHelper.readableDatabase
+        val cursor = db.query(
+            UserDatabaseHelper.TABLE_USERS,
+            arrayOf(UserDatabaseHelper.COLUMN_PASSWORD),
+            "${UserDatabaseHelper.COLUMN_USERNAME} = ?",
+            arrayOf(username),
+            null, null, null
+        )
+
+        val isValid = if (cursor.moveToFirst()) {
+            val storedPassword = cursor.getString(0)
+            storedPassword == password
         } else {
             false
         }
+
+        cursor.close()
+        if (isValid) currentUsername = username
+        return isValid
     }
 
-    // Obtener usuario logueado
+
     fun getCurrentUsername(): String {
-        return currentUserIndex?.let { _users.value[it].username } ?: "Usuario"
+        return currentUsername ?: "Usuario"
     }
 
-    // Registrar usuario (máximo 5)
+
     fun registerUser(username: String, password: String, email: String): Boolean {
-        val currentUsers = _users.value.toMutableList()
-
-        //VALIDO QUE EL CAMPO NO ESTE EN BLANCO
         if (username.isBlank()) return false
-
-        //VALIDO QUE LA CONTRASEÑA TENGA 4 O MAS CARACTER
         if (password.length < 4) return false
-
-        //VALIDO QUE TENGA UNA ESTRUCTURA DE CORREO, COMO POR EJ @
         if (!email.contains("@") || !email.contains(".")) return false
 
-        //VALIDO USUARIO UNICO
-        if (currentUsers.any { it.username == username }) return false
+        val db = dbHelper.readableDatabase
 
-        //LIMITE DE USUARIO ES 5
-        return if (currentUsers.size < 5) {
-            currentUsers.add(User(username, password, email))
-            _users.value = currentUsers
-            true
-        } else {
-            false // límite de usuarios alcanzado
+        // Verificar si el usuario ya existe
+        val cursor = db.query(
+            UserDatabaseHelper.TABLE_USERS,
+            arrayOf(UserDatabaseHelper.COLUMN_USERNAME),
+            "${UserDatabaseHelper.COLUMN_USERNAME} = ?",
+            arrayOf(username),
+            null, null, null
+        )
+        if (cursor.moveToFirst()) {
+            cursor.close()
+            return false
         }
+        cursor.close()
+
+        // Verificar límite de usuarios
+        val countCursor = db.rawQuery("SELECT COUNT(*) FROM ${UserDatabaseHelper.TABLE_USERS}", null)
+        countCursor.moveToFirst()
+        val userCount = countCursor.getInt(0)
+        countCursor.close()
+        if (userCount >= 5) return false
+
+        // Insertar nuevo usuario
+        val values = ContentValues().apply {
+            put(UserDatabaseHelper.COLUMN_USERNAME, username)
+            put(UserDatabaseHelper.COLUMN_PASSWORD, password)
+            put(UserDatabaseHelper.COLUMN_EMAIL, email)
+        }
+        val result = dbHelper.writableDatabase.insert(UserDatabaseHelper.TABLE_USERS, null, values)
+        return result != -1L
+    }
+
+    // 🔄 Recuperar contraseña
+    fun recoverPassword(username: String, newPassword: String): Boolean {
+        val values = ContentValues().apply {
+            put(UserDatabaseHelper.COLUMN_PASSWORD, newPassword)
+        }
+        val rows = dbHelper.writableDatabase.update(
+            UserDatabaseHelper.TABLE_USERS,
+            values,
+            "${UserDatabaseHelper.COLUMN_USERNAME} = ?",
+            arrayOf(username)
+        )
+        return rows > 0
+    }
+
+    // 🧹 Eliminar todos los usuarios
+    fun deleteAllUsers() {
+        dbHelper.writableDatabase.delete(UserDatabaseHelper.TABLE_USERS, null, null)
+        currentUsername = null
     }
 
 
-    // Recuperar contraseña
-    fun recoverPassword(username: String, newPassword: String): Boolean {
-        val currentUsers = _users.value.toMutableList()
-        val user = currentUsers.find { it.username == username }
-        return if (user != null) {
-            user.password = newPassword
-            _users.value = currentUsers
-            true
+    fun getAllUsers(): List<User> {
+        val db = dbHelper.readableDatabase
+        val cursor = db.query(
+            UserDatabaseHelper.TABLE_USERS,
+            arrayOf(
+                UserDatabaseHelper.COLUMN_USERNAME,
+                UserDatabaseHelper.COLUMN_PASSWORD,
+                UserDatabaseHelper.COLUMN_EMAIL
+            ),
+            null, null, null, null, null
+        )
+
+        val users = mutableListOf<User>()
+        while (cursor.moveToNext()) {
+            val username = cursor.getString(0)
+            val password = cursor.getString(1)
+            val email = cursor.getString(2)
+            users.add(User(username, password, email))
+        }
+        cursor.close()
+        return users
+    }
+
+
+    fun validateUser(username: String, password: String): Boolean {
+        val db = dbHelper.readableDatabase
+        val cursor = db.query(
+            UserDatabaseHelper.TABLE_USERS,
+            arrayOf(UserDatabaseHelper.COLUMN_PASSWORD),
+            "${UserDatabaseHelper.COLUMN_USERNAME} = ?",
+            arrayOf(username),
+            null, null, null
+        )
+
+        val isValid = if (cursor.moveToFirst()) {
+            val storedPassword = cursor.getString(0)
+            storedPassword == password
         } else {
             false
         }
-    }
 
-    // Eliminar todos los usuarios
-    fun deleteAllUsers() {
-        _users.value = mutableListOf()
-        currentUserIndex = null
+        cursor.close()
+        return isValid
     }
 }

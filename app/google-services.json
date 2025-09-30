@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "767942987891",
+    "project_id": "dam-duoc2025",
+    "storage_bucket": "dam-duoc2025.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:767942987891:android:98a0a0688232d76b5c1a06",
+        "android_client_info": {
+          "package_name": "com.example.formativa_1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCsTXToJV4d6jYOaekdmnTv9sCRRVFuLKc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

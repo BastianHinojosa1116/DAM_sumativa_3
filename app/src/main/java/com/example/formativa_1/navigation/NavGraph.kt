@@ -11,11 +11,13 @@ import com.example.formativa_1.screens.LoginScreen
 import com.example.formativa_1.screens.RecoverPasswordScreen
 import com.example.formativa_1.screens.RegisterScreen
 import com.example.formativa_1.screens.HomeScreen
+import com.example.formativa_1.screens.UserListScreen
 
 @Composable
 fun AppNavGraph(navController: NavHostController) {
 
-    val userPrefs = UserDataStore()
+    val context = LocalContext.current
+    val userPrefs = UserDataStore(context)
 
     NavHost(
         navController = navController,
@@ -37,8 +39,6 @@ fun AppNavGraph(navController: NavHostController) {
             HomeScreen(
                 onNavigate = { route -> navController.navigate(route) },
                 userPrefs = userPrefs
-
-
             )
         }
         composable(Screen.RecoverPassword.route) {
@@ -47,7 +47,9 @@ fun AppNavGraph(navController: NavHostController) {
                 userPrefs = userPrefs
             )
         }
-
+        composable("user_list") {
+            UserListScreen(userPrefs = userPrefs)
+        }
 
     }
 }
