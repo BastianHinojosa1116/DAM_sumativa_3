@@ -57,6 +57,15 @@ dependencies {
     implementation("com.google.firebase:firebase-common:20.4.0") //
     implementation("com.google.firebase:firebase-auth:22.3.0")   //
     implementation("com.google.firebase:firebase-firestore:24.9.0") //
+    implementation("androidx.activity:activity-compose:1.8.0")
+
+
+
+
+    // JUnit: framework de pruebas unitarias
+    testImplementation("junit:junit:4.13.2")
+    // Mockito: para simular dependencias (mocks)
+    testImplementation("org.mockito:mockito-core:5.2.0")
 
 
 
